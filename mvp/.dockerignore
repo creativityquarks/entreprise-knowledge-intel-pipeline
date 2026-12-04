@@ -1,7 +1,0 @@
-.venv
-pycache
-.env
-data/*
-!data/inventories/
-tests/
-docs/

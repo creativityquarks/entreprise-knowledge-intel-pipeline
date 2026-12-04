@@ -18,11 +18,11 @@ __pycache__/
 *.zip
 
 # dbt generated artifacts
-/mvp/target/
-/mvp/logs/
-/mvp/gold/target/
-/mvp/gold/logs/
-/mvp/gold/dbt_packages/
+/mvp/dbt/target/
+/mvp/dbt/logs/
+/mvp/dbt/dbt_packages/
+/mvp/dbt/.user.yml
+*.egg-info/
 
 # Exploration outputs
 /explorations/pitch_demo_1_v3/output/
@@ -42,5 +42,5 @@ sa-key.json
 
 # Airflow environment and runtime
 .venv-airflow/
-/mvp/airflow/*
-!/mvp/airflow/dags/
+/mvp/infrastructure/airflow/**/__pycache__/
+/mvp/infrastructure/airflow/*.log
