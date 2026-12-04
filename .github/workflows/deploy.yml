@@ -17,15 +17,17 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Set up Python 3.11
+      - name: Set up Python 3.12
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.12"
           cache: "pip"
 
       - name: Install Dependencies
         run: |
-          pip install -r mvp/requirements.txt
+          python -m pip install --upgrade pip
+          python -m pip install -r mvp/requirements.txt
+          python -m pip install -e ./mvp
 
       - name: Run Unit Tests
         working-directory: ./mvp
@@ -44,7 +46,7 @@ jobs:
 
       - name: Build Local Container Image for Scanning
         run: |
-          docker build -t vulnerability-dashboard:scan ./mvp
+          docker build -f mvp/Dockerfile -t vulnerability-dashboard:scan ./mvp
 
       - name: Run Trivy Scanner
         uses: aquasecurity/trivy-action@master

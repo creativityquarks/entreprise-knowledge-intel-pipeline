@@ -19,6 +19,7 @@ venv:
 install: venv
 	$(PIP) install --upgrade pip
 	$(PIP) install -r requirements.txt
+	$(PIP) install -r apps/dashboard/requirements.txt
 	$(PIP) install -e .
 
 clean:
