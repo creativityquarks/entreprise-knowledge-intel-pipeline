@@ -1,0 +1,14 @@
+FROM python:3.12-slim
+
+WORKDIR /app
+
+COPY requirements.txt pyproject.toml ./
+COPY src ./src
+COPY scripts ./scripts
+COPY sql ./sql
+COPY dbt ./dbt
+COPY applications.json .env.example ./
+
+RUN pip install --upgrade pip && pip install --no-cache-dir -e .
+
+CMD ["sh", "-c", "python scripts/fetch_live.py --generated || echo 'fetch_live finished PARTIAL, continuing'; python -m knowledge_pipeline.silver.load && python -m knowledge_pipeline.gold.build"]

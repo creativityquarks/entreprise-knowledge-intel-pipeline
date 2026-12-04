@@ -5,12 +5,12 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-import build_silver as silver
-import fetch_live as fetch
-from pipeline.ingestion import osv_query
-from load_silver_to_bigquery import transaction_sql
-from schema_validation import read_schema_contracts
-from storage import atomic_write, json_bytes, read_snapshot, snapshot
+from knowledge_pipeline.silver import build as silver
+from knowledge_pipeline.ingestion import ingest as fetch
+from knowledge_pipeline.ingestion import osv_query
+from knowledge_pipeline.silver.load import transaction_sql
+from knowledge_pipeline.schema_validation import read_schema_contracts
+from knowledge_pipeline.storage import atomic_write, json_bytes, read_snapshot, snapshot
 
 
 class PipelineTests(unittest.TestCase):

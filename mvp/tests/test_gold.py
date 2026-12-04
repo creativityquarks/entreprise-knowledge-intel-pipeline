@@ -10,16 +10,16 @@ import tempfile
 import unittest
 from pathlib import Path
 import pandas as pd
-from build_gold import shortest_paths
-from build_silver import main as build_silver
-from pipeline.ingestion.ingest import demo
-from pipeline.ingestion.storage import atomic_write,json_bytes
-from pipeline.ingestion import http as transport
+from knowledge_pipeline.gold.build import shortest_paths
+from knowledge_pipeline.silver.build import main as build_silver
+from knowledge_pipeline.ingestion.ingest import demo
+from knowledge_pipeline.ingestion.storage import atomic_write,json_bytes
+from knowledge_pipeline.ingestion import http as transport
+from knowledge_pipeline.component_identity import maven_request
+from scripts.generate_sboms import resolve
+from knowledge_pipeline.config import ROOT
 from unittest.mock import patch
 from urllib.error import HTTPError
-from component_identity import maven_request
-from generate_sboms import resolve
-from config import ROOT
 
 ORDER=['int_current_sboms','int_component_paths','mart_application_findings','mart_application_overview','graph_nodes','graph_edges']
 
@@ -56,8 +56,8 @@ class GoldTests(unittest.TestCase):
         pd.DataFrame(rows).to_sql('component_paths',self.con,if_exists='replace',index=False)
         for name in ORDER:
             self.con.execute('DROP TABLE IF EXISTS '+name)
-            self.con.execute('CREATE TABLE '+name+' AS '+render((ROOT/'gold'/'models'/(name+'.sql')).read_text()))
-        for file in (ROOT/'gold'/'tests').glob('*.sql'):
+            self.con.execute('CREATE TABLE '+name+' AS '+render((ROOT/'dbt'/'models'/(name+'.sql')).read_text()))
+        for file in (ROOT/'dbt'/'tests').glob('*.sql'):
             self.assertEqual(self.con.execute(render(file.read_text())).fetchall(),[],file.name)
 
     def test_gold_matches_reference(self):
@@ -117,7 +117,7 @@ class GoldTests(unittest.TestCase):
         self.assertIsNone(maven_request(dict(comp,purl='pkg:maven/a/b@1?classifier=sources')))
 
     def test_tag_resolution(self):
-        with patch('generate_sboms.run',return_value='a'*40+'\trefs/tags/v1\n'+'b'*40+'\trefs/tags/v1^{}'):
+        with patch('scripts.generate_sboms.run',return_value='a'*40+'\trefs/tags/v1\n'+'b'*40+'\trefs/tags/v1^{}'):
             self.assertEqual(resolve('https://example.org/repo','v1'),'b'*40)
 
 if __name__=='__main__': unittest.main()
