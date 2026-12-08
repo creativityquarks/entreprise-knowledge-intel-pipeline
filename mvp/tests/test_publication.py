@@ -43,10 +43,17 @@ class PublicationExportTests(unittest.TestCase):
         self.assertEqual(manifest["streams"]["nodes"]["records"], 3)
         self.assertEqual(manifest["streams"]["edges"]["records"], 2)
         self.assertEqual(manifest["streams"]["documents"]["records"], 1)
-        self.assertEqual(manifest["streams"]["chunks"]["records"], 1)
+        self.assertEqual(manifest["streams"]["chunks"]["records"], 2)
         with gzip.open(destination / "chunks.ndjson.gz", "rt", encoding="utf-8") as handle:
-            chunk = json.loads(handle.readline())
+            chunks = {row["chunk_id"]: row for row in map(json.loads, handle)}
+        overview = chunks["p33:overview:abc"]
+        self.assertEqual(overview["entity_ids"], ["app:abc"])
+        self.assertEqual(overview["document_id"], "p33:application:abc")
+        self.assertEqual(overview["locator"], "sqlite://fixture/mart_application_overview/abc")
+        self.assertIn("Application Demo release v1", overview["text"])
+        chunk = chunks["p33:finding:abc:c1:OSV-1"]
         self.assertEqual(chunk["entity_ids"], ["app:abc", "component:abc:c1", "vuln:OSV-1"])
+        self.assertEqual(chunk["locator"], "https://osv.dev/vulnerability/OSV-1")
         with self.assertRaises(FileExistsError):
             export_publication(self.root / "publications", "test", publication_id, streams, run_id, source)
 
@@ -57,6 +64,11 @@ class PublicationExportTests(unittest.TestCase):
             {name: details["semantic_sha256"] for name, details in manifest["streams"].items()},
             {name: details["semantic_sha256"] for name, details in second_manifest["streams"].items()},
         )
+
+    def test_release_without_findings_still_has_one_overview_chunk(self):
+        rows, _, _ = read_sqlite(self.database)
+        streams = streams_from_gold(rows["nodes"], rows["edges"], rows["overviews"], [], "test", "demo", "sqlite://fixture")
+        self.assertEqual([row["chunk_id"] for row in streams["chunks"]], ["p33:overview:abc"])
 
     def test_empty_required_feed_fails_closed(self):
         rows, run_id, source = read_sqlite(self.database)

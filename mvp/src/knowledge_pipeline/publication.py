@@ -156,28 +156,27 @@ def streams_from_gold(
         inventory = str(overview["inventory_snapshot_sha256"])
         document_id = f"p33:application:{inventory}"
         locator = f"{locator_prefix}/mart_application_overview/{inventory}"
+        overview_text = _document_text(overview)
         documents.append({
             "document_id": document_id,
             "title": f"{overview.get('application_name')} {overview.get('release_tag')}",
-            "text": _document_text(overview),
+            "text": overview_text,
             "locator": locator,
             "source_type": "p33_gold_application_overview",
             "metadata": _jsonable(dict(overview)),
             "namespace": namespace,
             "publication_id": publication_id,
         })
-        inventory_findings = findings_by_inventory.get(inventory, [])
-        if not inventory_findings:
-            chunks.append({
-                "chunk_id": f"p33:overview:{inventory}",
-                "document_id": document_id,
-                "text": _document_text(overview),
-                "locator": locator,
-                "entity_ids": [f"app:{inventory}"],
-                "namespace": namespace,
-                "publication_id": publication_id,
-            })
-        for finding in inventory_findings:
+        chunks.append({
+            "chunk_id": f"p33:overview:{inventory}",
+            "document_id": document_id,
+            "text": overview_text,
+            "locator": locator,
+            "entity_ids": [f"app:{inventory}"],
+            "namespace": namespace,
+            "publication_id": publication_id,
+        })
+        for finding in findings_by_inventory.get(inventory, []):
             vuln = str(finding["vulnerability_id"])
             bom_ref = str(finding["bom_ref"])
             summary = finding.get("v2_vulnerability_summary") or "No advisory summary was published."
