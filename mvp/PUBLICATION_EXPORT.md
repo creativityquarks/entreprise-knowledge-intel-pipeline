@@ -50,7 +50,7 @@ The exporter prints a new directory under `mvp/publications/` containing:
 - `nodes.ndjson.gz`
 - `edges.ndjson.gz`
 - `documents.ndjson.gz`
-- `chunks.ndjson.gz`
+- `chunks.ndjson.gz` — one application overview chunk per release inventory, plus one chunk per finding. Overview chunks link to the release node so semantic search can find it even when the question does not name a finding.
 
 Existing publication directories cannot be overwritten.
 
